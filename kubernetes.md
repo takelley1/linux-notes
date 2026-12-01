@@ -931,7 +931,7 @@ spec:
 ### Cilium
 
 - CNI that handles Pod-to-Pod networking, implementing NetworkPolicies
-- Runs as a DaemonSet on each Node. 
+- Runs as a DaemonSet on each Node.
 ```
 Node A                           Node B
 ┌─────────────────┐              ┌─────────────────┐
@@ -988,6 +988,15 @@ Ceph storage
 ```
 
 ## K8s Architecture
+
+### From manifest to ready Pods
+
+1. `kube-apiserver`: `kubectl apply` sends Deployment to API server. API server checks identity, permissions, stores object in **etcd**.
+2. `kube-controller-manager`: Deployment controller creates ReplicaSet. For `replicas: 2`, ReplicaSet controller creates two Pod objects. If you delete one Pod, the ReplicaSet controller creates a replacement. This is **reconciliation**. Controllers use the API to bring current state closer to desired state.
+3. `kube-scheduler`: Scheduler watches for Pods without a Node and selects a Node for each Pod.
+4. `Kubelet`: The kubelet on the Node sees the assignment and asks `containerd` to pull the image and start the container. The kubelet reports Pod status through the API server. If a container has a readiness probe, the kubelet uses the probe result to determine whether the container is ready.
+
+### Node components
 
 - `kubelet`
   - Non-containerized systemd service that lets the node talk to the k8s API. Receives workloads and reports node/Pod health.
