@@ -417,7 +417,7 @@ l","image":"ubuntu","command":["nsenter","--target=1","--mount","--uts","--ipc",
 - `cluster-info` = Print IPs of services and where they're running.
 <br><br>
 - `get` = Get info for a resource TYPE
-  - `kubectl get all -A` = Get all resources in all namespaces.
+  - `kubectl get all -A` = List common resource types across all namespaces. ConfigMaps and Secrets are omitted.
   - `kubectl get all -n splunk` = Get all resources in the *splunk* namespace.
   - `kubectl get pods -A` = List running pods in all (`-A`) namespaces.
   - `kubectl get pods -w` = Continuously watch (`-w`) pods as they update in the default namespace.
@@ -885,7 +885,7 @@ kubectl edit configmap coredns -n kube-system
 ### Probes
 - ReadinessProbe: Determines whether the main process is ready to receive traffic. If it fails, the Service won't route traffic to it.
 - StartupProbe: Determines whether the Pod is still staring. The Readiness and Liveness probes are delayed until this succeeds.
-- LivenessProbe: Determines whether the main process is stuck. If it fails, the Pod is restarted.
+- LivenessProbe: Checks whether a container is healthy. When failures reach the configured threshold, the kubelet restarts the affected container in the same Pod.
 
 ### Scheduling and QoS Classes
 
