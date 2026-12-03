@@ -1237,12 +1237,22 @@ spec:
 #### [RBAC](https://www.k8s.guide/rbac/)
 - Controls API access per-namespace (Roles) or per-cluser (ClusterRoles)
 
-| Kind |	Purpose |
-|------|----------|
-| Role |	Grants permissions within a single namespace |
-| ClusterRole  |	Grants permissions cluster-wide |
-| RoleBinding |	Assigns a Role to a user/group in a namespace |
-| ClusterRoleBinding | 	Assigns a ClusterRole to a user/group across all namespaces |
+| Kind               | Purpose                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| ServiceAccount     | Gives a Pod an identity. The Pod and ServiceAccount must be in the same namespace. |
+| Role               | Grants permissions to a ServiceAccount within a single namespace                   |
+| ClusterRole        | Grants permissions cluster-wide                                                    |
+| RoleBinding        | Assigns a Role to a ServiceAccount, User, or Group in a namespace                  |
+| ClusterRoleBinding | Assigns a ClusterRole to a ServiceAccount, User, or Group across all namespace     |
+
+#### Roles and RoleBindings
+- A RoleBinding and the Role it references must be in the same namespace. The permissions they grant apply in that namespace. The ServiceAccount can be in a different namespace.
+```
++------- apps --------+        +----------- kube-system -----------+
+| ServiceAccount      |<-------| RoleBinding ---> Role             |
+| pod-reader          | subject|                  allows list Pods |
++---------------------+        +-----------------------------------+
+```
 
 Grant read-only access in a namespace
 <details>
@@ -1261,7 +1271,7 @@ rules:
 ```
 </details>
 
-Bind the role to alice
+Bind the role to alice (a User), the developers (a Group), and pod-reader (a ServiceAccount)
 <details>
   <summary>Show code</summary>
 
@@ -1274,6 +1284,13 @@ metadata:
 subjects:
   - kind: User
     name: alice
+    apiGroup: rbac.authorization.k8s.io
+  - kind: Group
+    name: developers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: pod-reader
+    namespace: apps
 roleRef:
   kind: Role
   name: pod-reader
@@ -1286,6 +1303,14 @@ roleRef:
 - Kubernetes creates a `default` ServiceAccount in each namespace with minimal permissions.
 - All pods without a ServiceAccount specified use `default`.
 - Custom ServiceAccounts should be created per workload that needs API access, each with its own least-privilege RBAC bindings.
+
+#### Users and Groups
+- Managed by an external SSO provider, not k8s objects.
+- Typical flow:
+  1. Alice signs in to SSO. Her identity provider issues a token.
+  2. Alice makes a Kubernetes API request. Her client sends the token.
+  3. The API server authenticates her. It reads the token. The username is `alice` and the group is `developers` in it.
+  4. RBAC assigns necessary permissions for the `alice` user and `developers` group.
 
 ## Cert Manager
 
