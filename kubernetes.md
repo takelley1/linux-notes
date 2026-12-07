@@ -987,6 +987,17 @@ PV (10Gi, bound by VolumeBinding to PVC)
 Ceph storage
 ```
 
+### [Volume access modes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
+
+| CLI    | `spec.accessModes`   | Mount access                                                                                      |
+| ------ | -------------------- | ------------------------------------------------------------------------------------------------- |
+| `RWO`  | `ReadWriteOnce`      | Read-write from one node at a time. Multiple Pods on that node can share the volume.              |
+| `ROX`  | `ReadOnlyMany`       | Read-only mounts from multiple nodes.                                                             |
+| `RWX`  | `ReadWriteMany`      | Read-write mounts from multiple nodes.                                                            |
+| `RWOP` | `ReadWriteOncePod`   | Read-write from one Pod at a time across the cluster. Requires a CSI driver that supports `RWOP`. |
+
+For a read-only filesystem mount in a container, set `volumeMounts[].readOnly: true`. `ROX` alone does not enforce write protection.
+
 ## K8s Architecture
 
 ### From manifest to ready Pods
