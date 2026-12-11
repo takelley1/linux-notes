@@ -1020,11 +1020,11 @@ For a read-only filesystem mount in a container, set `volumeMounts[].readOnly: t
 
 ## Metrics
 
-| Component            | What it provides                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `kube-state-metrics` | **K8s metrics** Kubernetes object state (desired and available replicas, Pod phase, container restart counts). |
-| `kubelet`            | **Pod metrics** (CPU, RAM, filesystem, network). Also exposes cAdvisor metrics.                                |
-| `node-exporter`      | **Node metrics** (free disk space, disk I/O, network traffic)                                                  |
+| Component            | How it's deployed              | What it provides                                                                                               |
+| -------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `kube-state-metrics` | `Deployment` with one replica  | **K8s metrics** Kubernetes object state (desired and available replicas, Pod phase, container restart counts). |
+| `kubelet`            | `systemd` service on each Node | **Pod metrics** (CPU, RAM, filesystem, network). Also exposes cAdvisor metrics.                                |
+| `node-exporter`      | `DaemonSet` on each Node       | **Node metrics** (free disk space, disk I/O, network traffic)                                                  |
 
 ## Security
 
