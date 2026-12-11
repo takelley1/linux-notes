@@ -1018,6 +1018,14 @@ For a read-only filesystem mount in a container, set `volumeMounts[].readOnly: t
 - Container Networking Interface (CNI)
   - Handles Pod-to-Pod networking
 
+## Metrics
+
+| Component            | What it provides                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `kube-state-metrics` | **K8s metrics** Kubernetes object state (desired and available replicas, Pod phase, container restart counts). |
+| `kubelet`            | **Pod metrics** (CPU, RAM, filesystem, network). Also exposes cAdvisor metrics.                                |
+| `node-exporter`      | **Node metrics** (free disk space, disk I/O, network traffic)                                                  |
+
 ## Security
 
 ### Pod Security
